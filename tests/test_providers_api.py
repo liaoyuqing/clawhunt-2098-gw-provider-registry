@@ -199,3 +199,74 @@ def test_disabled_provider_still_listed_with_status(seeded):
     by_code = {item["code"]: item for item in payload}
     assert by_code["demo-vendor-b"]["status"] == "disabled"
     assert by_code["demo-vendor-a"]["status"] == "enabled"
+
+
+# ---------------------------------------------------------------------------
+# 入参校验与令牌头格式（安全评审新增）
+# ---------------------------------------------------------------------------
+
+
+def test_query_params_are_rejected_with_400(seeded, engine):
+    """带任何查询参数都返回 400，且响应体不含数据。"""
+    app = create_app(settings=_settings(), engine=engine)
+    client = TestClient(app)
+    response = client.get("/api/gw/providers?unexpected=1")
+    assert response.status_code == 400
+    body = response.json()
+    assert body.get("detail") == "本接口不接受查询参数与请求体"
+    assert "providers" not in body
+
+
+def test_request_body_is_rejected_with_400(seeded, engine):
+    """带非空请求体返回 400，且响应体不含数据。"""
+    app = create_app(settings=_settings(), engine=engine)
+    client = TestClient(app)
+    response = client.request(
+        "GET",
+        "/api/gw/providers",
+        content=b'{"unexpected": true}',
+        headers={"Content-Type": "application/json"},
+    )
+    assert response.status_code == 400
+    body = response.json()
+    assert body.get("detail") == "本接口不接受查询参数与请求体"
+    assert "providers" not in body
+
+
+def test_lowercase_bearer_prefix_is_rejected_with_401(seeded, engine):
+    """Bearer 前缀大小写敏感：小写 bearer 视为未认证。"""
+    app = create_app(settings=_settings(token="demo-internal-token"), engine=engine)
+    client = TestClient(app)
+    response = client.get(
+        "/api/gw/providers",
+        headers={"Authorization": "bearer demo-internal-token"},
+    )
+    assert response.status_code == 401
+    body = response.json()
+    assert "providers" not in body
+
+
+def test_overlong_authorization_header_is_rejected_with_401(seeded, engine):
+    """超长访问令牌请求头（>512）直接拒绝，不进入比较逻辑。"""
+    app = create_app(settings=_settings(token="demo-internal-token"), engine=engine)
+    client = TestClient(app)
+    too_long = "Bearer " + ("a" * 600)
+    response = client.get(
+        "/api/gw/providers",
+        headers={"Authorization": too_long},
+    )
+    assert response.status_code == 401
+    body = response.json()
+    assert "providers" not in body
+
+
+def test_wrong_token_is_rejected_with_401(seeded, engine):
+    """令牌不匹配返回 401（常量时间比较，结果仍是不通过）。"""
+    app = create_app(settings=_settings(token="demo-internal-token"), engine=engine)
+    client = TestClient(app)
+    response = client.get(
+        "/api/gw/providers",
+        headers={"Authorization": "Bearer wrong-token-value"},
+    )
+    assert response.status_code == 401
+    assert "providers" not in response.json()

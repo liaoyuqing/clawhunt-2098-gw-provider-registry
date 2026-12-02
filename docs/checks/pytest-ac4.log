@@ -1,4 +1,4 @@
-AC4 GET /api/gw/providers 响应中不含 api_key 与密钥值、不含完整地址
+AC4 GET /api/gw/providers 响应不含 api_key/密钥值，且拒绝入参与严格校验令牌头
 后端: PostgreSQL 16.16（真实库，schema gw_test_2098 隔离）
 命令: PYTHONPATH=app python -m pytest tests/test_providers_api.py -v
 
@@ -6,21 +6,27 @@ AC4 GET /api/gw/providers 响应中不含 api_key 与密钥值、不含完整地
 platform win32 -- Python 3.11.9, pytest-8.3.4, pluggy-1.7.0 -- C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe
 cachedir: .pytest_cache
 metadata: {'Python': '3.11.9', 'Platform': 'Windows-10-10.0.26300-SP0', 'Packages': {'pytest': '8.3.4', 'pluggy': '1.7.0'}, 'Plugins': {'asyncio': '1.5.0', 'cov': '6.0.0', 'html': '4.2.0', 'metadata': '3.1.1', 'playwright': '0.10.0', 'anyio': '4.15.1', 'hydra-core': '1.3.2', 'typeguard': '4.5.2'}, 'JAVA_HOME': 'D:\\dev\\jdk-17.0.20+8'}
-rootdir: E:\AI接单\Clawhunt-2\delivery\work\2098\repo
+rootdir: E:\AI�ӵ�\Clawhunt-2\delivery\work\2098\repo
 configfile: pyproject.toml
 plugins: asyncio-1.5.0, cov-6.0.0, html-4.2.0, metadata-3.1.1, playwright-0.10.0, anyio-4.15.1, hydra-core-1.3.2, typeguard-4.5.2
-collecting ... collected 11 items
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 16 items
 
-tests/test_providers_api.py::test_payload_has_no_secret_keys PASSED      [  9%]
-tests/test_providers_api.py::test_payload_has_no_full_url PASSED         [ 18%]
-tests/test_providers_api.py::test_payload_contains_host_only PASSED      [ 27%]
-tests/test_providers_api.py::test_every_provider_has_filing_no PASSED    [ 36%]
-tests/test_providers_api.py::test_payload_whitelist_fields_only PASSED   [ 45%]
-tests/test_providers_api.py::test_endpoint_returns_200_without_token PASSED [ 54%]
-tests/test_providers_api.py::test_endpoint_returns_401_with_token_configured PASSED [ 63%]
-tests/test_providers_api.py::test_endpoint_accepts_correct_bearer PASSED [ 72%]
-tests/test_providers_api.py::test_response_structure_identical_with_and_without_key PASSED [ 81%]
-tests/test_providers_api.py::test_special_character_model_name_round_trips PASSED [ 90%]
-tests/test_providers_api.py::test_disabled_provider_still_listed_with_status PASSED [100%]
+tests/test_providers_api.py::test_payload_has_no_secret_keys PASSED      [  6%]
+tests/test_providers_api.py::test_payload_has_no_full_url PASSED         [ 12%]
+tests/test_providers_api.py::test_payload_contains_host_only PASSED      [ 18%]
+tests/test_providers_api.py::test_every_provider_has_filing_no PASSED    [ 25%]
+tests/test_providers_api.py::test_payload_whitelist_fields_only PASSED   [ 31%]
+tests/test_providers_api.py::test_endpoint_returns_200_without_token PASSED [ 37%]
+tests/test_providers_api.py::test_endpoint_returns_401_with_token_configured PASSED [ 43%]
+tests/test_providers_api.py::test_endpoint_accepts_correct_bearer PASSED [ 50%]
+tests/test_providers_api.py::test_response_structure_identical_with_and_without_key PASSED [ 56%]
+tests/test_providers_api.py::test_special_character_model_name_round_trips PASSED [ 62%]
+tests/test_providers_api.py::test_disabled_provider_still_listed_with_status PASSED [ 68%]
+tests/test_providers_api.py::test_query_params_are_rejected_with_400 PASSED [ 75%]
+tests/test_providers_api.py::test_request_body_is_rejected_with_400 PASSED [ 81%]
+tests/test_providers_api.py::test_lowercase_bearer_prefix_is_rejected_with_401 PASSED [ 87%]
+tests/test_providers_api.py::test_overlong_authorization_header_is_rejected_with_401 PASSED [ 93%]
+tests/test_providers_api.py::test_wrong_token_is_rejected_with_401 PASSED [100%]
 
-============================= 11 passed in 15.27s =============================
+============================= 16 passed in 24.30s =============================

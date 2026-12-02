@@ -16,5 +16,11 @@ AC4｜响应中的 api_key/secret/token 键名｜0 处｜0 处（递归遍历全
 AC4｜响应中以 http 开头的完整地址｜0 处｜0 处（base_url 只以主机名出现）｜docs/checks/pytest-ac4.log
 AC4｜每个厂商都带 filing_no｜是｜是（断言 startswith DEMO-）｜docs/checks/pytest-ac4.log
 AC4｜未认证访问｜401 且不含数据｜401，响应体无 providers/total｜docs/checks/pytest-ac4.log
-全量｜SQLite 后端对照｜39 passed｜39 passed｜docs/checks/pytest-sqlite.log
-全量｜PostgreSQL 16.16 后端｜39 passed｜39 passed｜docs/checks/pytest-postgres16.log
+AC4｜带查询参数访问｜400 且不含数据｜400，detail=本接口不接受查询参数与请求体｜docs/checks/pytest-ac4.log
+AC4｜带非空请求体访问｜400 且不含数据｜400，detail=本接口不接受查询参数与请求体｜docs/checks/pytest-ac4.log
+AC4｜小写 bearer 前缀｜401（前缀大小写敏感）｜401，不含 providers｜docs/checks/pytest-ac4.log
+AC4｜超长 Authorization 头（>512）｜401｜401，不进比较逻辑｜docs/checks/pytest-ac4.log
+AC4｜配置令牌 + 正确 Bearer 头｜200｜200，total=2｜docs/checks/pytest-ac4.log
+AC4｜令牌比较方式｜hmac.compare_digest 常量时间｜已用 compare_digest，非 !=｜docs/checks/pytest-ac4.log
+全量｜SQLite 后端对照｜44 passed｜44 passed｜docs/checks/pytest-sqlite.log
+全量｜PostgreSQL 16.16 后端｜44 passed｜44 passed｜docs/checks/pytest-postgres16.log
