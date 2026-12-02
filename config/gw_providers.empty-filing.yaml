@@ -1,0 +1,20 @@
+# 反例配置：filing_no 写成空串或纯空白，用于演示同样被判不合格。
+
+providers:
+  - code: demo-vendor-empty-filing
+    display_name: 示例空备案厂商
+    base_url_env: DEMO_VENDOR_A_BASE_URL
+    api_key_env: DEMO_VENDOR_A_API_KEY
+    filing_no: ""
+    models:
+      - name: demo-model-z1
+        display_name: 示例模型
+
+  - code: demo-vendor-blank-filing
+    display_name: 示例空白备案厂商
+    base_url_env: DEMO_VENDOR_A_BASE_URL
+    api_key_env: DEMO_VENDOR_A_API_KEY
+    filing_no: "   "
+    models:
+      - name: demo-model-z2
+        display_name: 示例模型

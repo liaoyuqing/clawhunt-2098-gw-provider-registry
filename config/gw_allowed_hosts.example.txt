@@ -1,0 +1,7 @@
+# GW_ALLOWED_HOSTS 取值示例（境内主机白名单）。
+# 支持精确域名与点号前缀形式（点号前缀表示其全部子域）。
+#
+# 例：
+#   gw-internal.example,.gw-internal.example
+
+gw-internal.example,.gw-internal.example

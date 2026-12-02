@@ -1,0 +1,34 @@
+# 运行期厂商配置。
+#
+# 内容与 config/gw_providers.example.yaml 同构：只有环境变量名，没有明文地址与明文密钥。
+# 全部厂商、域名与备案编号均为虚构示意值。
+
+providers:
+  - code: demo-vendor-a
+    display_name: 示例厂商甲
+    base_url_env: DEMO_VENDOR_A_BASE_URL
+    api_key_env: DEMO_VENDOR_A_API_KEY
+    filing_no: DEMO-0001
+    models:
+      - name: demo-model-a1
+        display_name: 示例模型甲一号
+      - name: demo-model-a2
+        display_name: 示例模型甲二号
+
+  - code: demo-vendor-b
+    display_name: 示例厂商乙
+    base_url_env: DEMO_VENDOR_B_BASE_URL
+    api_key_env: DEMO_VENDOR_B_API_KEY
+    filing_no: DEMO-0002
+    models:
+      - name: demo-model-b1
+        display_name: 示例模型乙一号
+
+  - code: demo-vendor-c
+    display_name: 示例厂商丙
+    base_url_env: DEMO_VENDOR_C_BASE_URL
+    api_key_env: DEMO_VENDOR_C_API_KEY
+    filing_no: DEMO-0003
+    models:
+      - name: demo-model-c1
+        display_name: 示例模型丙一号

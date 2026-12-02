@@ -1,0 +1,63 @@
+CLI 实跑记录（PostgreSQL 16.16，schema gw_smoke_2098，起始为空 schema）
+命令统一为：python -m gw.providers sync [--dry-run | --config <path>]
+
+===== 1) sync --dry-run（模板 config/gw_providers.example.yaml，全部合格） =====
+dry-run：厂商校验通过，共 3 个厂商，4 个模型；未写数据库。
+  - demo-vendor-a（示例厂商甲）：2 个模型，备案编号 DEMO-0001
+  - demo-vendor-b（示例厂商乙）：1 个模型，备案编号 DEMO-0002
+  - demo-vendor-c（示例厂商丙）：1 个模型，备案编号 DEMO-0003
+EXIT=0
+
+===== 2) 首次真实 sync（空库写库，应 inserted=3 providers / 4 models） =====
+sync 完成：providers total=3 inserted=3 updated=0 disabled=0; models total=4 inserted=4 updated=0 disabled=0；gw_providers=3，gw_models=4
+EXIT=0
+
+===== 3) 第二次真实 sync（幂等，记录数应保持不变） =====
+sync 完成：providers total=3 inserted=0 updated=0 disabled=0; models total=4 inserted=0 updated=0 disabled=0；gw_providers=3，gw_models=4
+EXIT=0
+
+===== 4) 反例 A：缺 filing_no（config/gw_providers.invalid.yaml） =====
+厂商注册校验未通过，共 2 项问题，涉及 2 个厂商：
+  - [demo-vendor-missing-filing] filing_no: 缺少生成式 AI 服务备案编号（filing_no 必填，不得为空）
+  - [demo-vendor-offshore-host] base_url_env: 环境变量 DEMO_OFFSHORE_BASE_URL 未设置或为空，厂商无法启用
+请修正上述厂商配置后重启；本次未启用任何不合格厂商。
+厂商校验失败，本次同步整体回滚，数据库记录数保持不变。
+EXIT=2
+
+===== 5) 反例 B：filing_no 为空串与纯空白（config/gw_providers.empty-filing.yaml） =====
+厂商注册校验未通过，共 2 项问题，涉及 2 个厂商：
+  - [demo-vendor-empty-filing] filing_no: 缺少生成式 AI 服务备案编号（filing_no 必填，不得为空）
+  - [demo-vendor-blank-filing] filing_no: 缺少生成式 AI 服务备案编号（filing_no 必填，不得为空）
+请修正上述厂商配置后重启；本次未启用任何不合格厂商。
+厂商校验失败，本次同步整体回滚，数据库记录数保持不变。
+EXIT=2
+
+===== 6) 反例 C：base_url 主机不在白名单（境外主机 api.offshore-vendor.example） =====
+厂商注册校验未通过，共 1 项问题，涉及 1 个厂商：
+  - [demo-vendor-a] base_url_host: 主机 api.offshore-vendor.example 不在 GW_ALLOWED_HOSTS（当前白名单：gw-internal.example, .gw-in
+ternal.example）内，厂商拒绝启用
+请修正上述厂商配置后重启；本次未启用任何不合格厂商。
+厂商校验失败，本次同步整体回滚，数据库记录数保持不变。
+EXIT=2
+
+===== 7) 反例 D：GW_ALLOWED_HOSTS 为空 =====
+厂商注册校验未通过，共 3 项问题，涉及 3 个厂商：
+  - [demo-vendor-a] base_url_host: GW_ALLOWED_HOSTS 为空，无法校验主机 gw-internal.example
+  - [demo-vendor-b] base_url_host: GW_ALLOWED_HOSTS 为空，无法校验主机 api.gw-internal.example
+  - [demo-vendor-c] base_url_host: GW_ALLOWED_HOSTS 为空，无法校验主机 gw-internal.example
+请修正上述厂商配置后重启；本次未启用任何不合格厂商。
+厂商校验失败，本次同步整体回滚，数据库记录数保持不变。
+EXIT=2
+
+===== 8) 同步后库内实数（直接 SELECT，PostgreSQL 16.16） =====
+server: 16.16
+gw_providers count = 3
+gw_models count = 4
+provider demo-vendor-a | enabled | DEMO-0001 | gw-internal.example | created_at 2026-12-02T11:03:42.314964+08:00 | updated_at 2026-12-02T11:03:50.433876+08:00
+provider demo-vendor-b | enabled | DEMO-0002 | api.gw-internal.example | created_at 2026-12-02T11:03:42.314964+08:00 | updated_at 2026-12-02T11:03:50.433876+08:00
+provider demo-vendor-c | enabled | DEMO-0003 | gw-internal.example | created_at 2026-12-02T11:03:42.314964+08:00 | updated_at 2026-12-02T11:03:50.433876+08:00
+model demo-vendor-a/demo-model-a1 | enabled
+model demo-vendor-a/demo-model-a2 | enabled
+model demo-vendor-b/demo-model-b1 | enabled
+model demo-vendor-c/demo-model-c1 | enabled
+

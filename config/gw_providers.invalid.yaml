@@ -1,0 +1,20 @@
+# 反例配置：故意缺 filing_no，用于演示启动校验会拒绝启用。
+# 该文件只用于测试与文档演示，不要用于部署。
+
+providers:
+  - code: demo-vendor-missing-filing
+    display_name: 示例缺备案厂商
+    base_url_env: DEMO_VENDOR_A_BASE_URL
+    api_key_env: DEMO_VENDOR_A_API_KEY
+    models:
+      - name: demo-model-x1
+        display_name: 示例模型
+
+  - code: demo-vendor-offshore-host
+    display_name: 示例境外主机厂商
+    base_url_env: DEMO_OFFSHORE_BASE_URL
+    api_key_env: DEMO_VENDOR_A_API_KEY
+    filing_no: DEMO-0009
+    models:
+      - name: demo-model-y1
+        display_name: 示例境外模型

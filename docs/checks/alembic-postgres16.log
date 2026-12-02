@@ -1,0 +1,31 @@
+Alembic 迁移实跑（PostgreSQL 16.16，全新独立 schema gw_alembic_2098，从零建表）
+命令: GW_DATABASE_URL=<PG16 连接串> GW_DB_SCHEMA=gw_alembic_2098 python -m alembic <subcommand>
+
+pre-clean: dropped existing gw_alembic_2098 (if any)
+
+===== 1) alembic upgrade head（从零建表） =====
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_gw_registry, 建 gw_providers 与 gw_models 两张表。
+EXIT=0
+
+===== 2) alembic current =====
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+0001_gw_registry (head)
+EXIT=0
+
+===== 3) alembic history =====
+<base> -> 0001_gw_registry (head), 建 gw_providers 与 gw_models 两张表。
+EXIT=0
+
+===== 4) 迁移后核对 schema gw_alembic_2098 内的表与关键字段 =====
+server: 16.16
+TABLES: ['alembic_version', 'gw_models', 'gw_providers']
+gw_providers columns(12): ['id', 'org_id', 'site_id', 'code', 'display_name', 'status', 'filing_no', 'base_url_host', 'created_at', 'created_by', 'updated_at', 'deleted_at']
+gw_providers required_present: True
+gw_models columns(12): ['id', 'org_id', 'site_id', 'provider_code', 'model_name', 'display_name', 'status', 'filing_no', 'created_at', 'created_by', 'updated_at', 'deleted_at']
+gw_models required_present: True
+
+===== 5) 验证后清理 =====
+cleanup: schema gw_alembic_2098 remaining = 0

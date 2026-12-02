@@ -1,0 +1,20 @@
+AC编号｜状态项｜期望值｜实测值｜证据文件
+AC1｜缺 filing_no 的厂商进程退出码｜非 0｜非 0（pytest tests/test_filing_guard.py 9 passed；CLI 子进程 returncode!=0 断言通过）｜docs/checks/pytest-ac1.log
+AC1｜错误信息含厂商 code｜含 demo-vendor-missing-filing｜已含（同时含 filing_no 缺项名）｜docs/checks/pytest-ac1.log
+AC1｜两个厂商都缺时错误信息含两个 code｜两个 code 同时出现｜demo-vendor-one 与 demo-vendor-two 同时出现｜docs/checks/pytest-ac1.log
+AC1｜合格厂商不被牵连｜校验失败即整体拒绝｜一次性收集全部不合格项，校验不通过不写库｜docs/checks/pytest-ac1.log
+AC2｜境外主机被拒绝启用｜校验失败｜校验失败，错误信息含主机名与白名单｜docs/checks/pytest-ac2.log
+AC2｜越界域名 evil-allowed.example.com｜不放行｜不放行（精确匹配 + 点号前缀子域，无后缀模糊匹配）｜docs/checks/pytest-ac2.log
+AC2｜子域规则｜点号前缀形式才放行子域｜精确写法拒子域、点号前缀写法放行｜docs/checks/pytest-ac2.log
+AC2｜加入白名单后同一配置｜通过｜加 evil-allowed.example.com 后通过（对照用例）｜docs/checks/pytest-ac2.log
+AC3｜两次 sync 后 gw_providers 记录数｜不变｜2 → 2（PostgreSQL 16.16）｜docs/checks/pytest-ac3.log
+AC3｜两次 sync 后 gw_models 记录数｜不变｜3 → 3（PostgreSQL 16.16）｜docs/checks/pytest-ac3.log
+AC3｜created_at / updated_at｜created_at 不变、updated_at 变化｜断言通过｜docs/checks/pytest-ac3.log
+AC3｜删掉的模型｜status=disabled 且总数不变｜断言通过｜docs/checks/pytest-ac3.log
+AC3｜校验失败时事务性｜两表记录数不变｜断言通过（空库回归 0,0）｜docs/checks/pytest-ac3.log
+AC4｜响应中的 api_key/secret/token 键名｜0 处｜0 处（递归遍历全部键名与字符串值）｜docs/checks/pytest-ac4.log
+AC4｜响应中以 http 开头的完整地址｜0 处｜0 处（base_url 只以主机名出现）｜docs/checks/pytest-ac4.log
+AC4｜每个厂商都带 filing_no｜是｜是（断言 startswith DEMO-）｜docs/checks/pytest-ac4.log
+AC4｜未认证访问｜401 且不含数据｜401，响应体无 providers/total｜docs/checks/pytest-ac4.log
+全量｜SQLite 后端对照｜39 passed｜39 passed｜docs/checks/pytest-sqlite.log
+全量｜PostgreSQL 16.16 后端｜39 passed｜39 passed｜docs/checks/pytest-postgres16.log

@@ -1,0 +1,24 @@
+AC1 缺少 filing_no 的厂商配置在启动校验时报错并退出，错误信息含厂商 code
+后端: PostgreSQL 16.16（真实库，schema gw_test_2098 隔离）
+命令: PYTHONPATH=app python -m pytest tests/test_filing_guard.py -v
+
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.3.4, pluggy-1.7.0 -- C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe
+cachedir: .pytest_cache
+metadata: {'Python': '3.11.9', 'Platform': 'Windows-10-10.0.26300-SP0', 'Packages': {'pytest': '8.3.4', 'pluggy': '1.7.0'}, 'Plugins': {'asyncio': '1.5.0', 'cov': '6.0.0', 'html': '4.2.0', 'metadata': '3.1.1', 'playwright': '0.10.0', 'anyio': '4.15.1', 'hydra-core': '1.3.2', 'typeguard': '4.5.2'}, 'JAVA_HOME': 'D:\\dev\\jdk-17.0.20+8'}
+rootdir: E:\AI接单\Clawhunt-2\delivery\work\2098\repo
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, cov-6.0.0, html-4.2.0, metadata-3.1.1, playwright-0.10.0, anyio-4.15.1, hydra-core-1.3.2, typeguard-4.5.2
+collecting ... collected 9 items
+
+tests/test_filing_guard.py::test_missing_filing_no_is_rejected PASSED    [ 11%]
+tests/test_filing_guard.py::test_empty_and_blank_filing_no_are_rejected PASSED [ 22%]
+tests/test_filing_guard.py::test_two_missing_providers_reported_together PASSED [ 33%]
+tests/test_filing_guard.py::test_valid_provider_passes PASSED            [ 44%]
+tests/test_filing_guard.py::test_validation_collects_all_issues_at_once PASSED [ 55%]
+tests/test_filing_guard.py::test_validate_or_raise_raises_startup_error PASSED [ 66%]
+tests/test_filing_guard.py::test_cli_sync_exits_nonzero_on_missing_filing PASSED [ 77%]
+tests/test_filing_guard.py::test_cli_reports_all_missing_providers_in_one_run PASSED [ 88%]
+tests/test_filing_guard.py::test_error_message_never_contains_secret_value PASSED [100%]
+
+============================== 9 passed in 2.53s ==============================

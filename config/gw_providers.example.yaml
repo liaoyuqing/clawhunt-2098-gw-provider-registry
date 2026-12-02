@@ -1,0 +1,47 @@
+# 厂商注册配置模板
+#
+# 只写：厂商 code、显示名、base_url 环境变量名、密钥环境变量名、
+# 生成式 AI 服务备案编号、模型清单。
+# 严禁在本文件里写明文 base_url 或明文密钥；地址与密钥都只从环境变量读。
+#
+# 字段说明：
+#   code         厂商唯一标识，同一环境内不可重复（同步时的唯一键）
+#   display_name 展示名
+#   base_url_env 环境变量名，值为该厂商的接口地址；启动校验只取主机名比对白名单
+#   api_key_env  环境变量名，值为该厂商的访问密钥；启动校验只判断是否已设置，不打印取值
+#   filing_no    生成式 AI 服务备案编号；必填，缺失或为空即拒绝启用
+#   models       该厂商已备案可用的模型清单；name 是模型标识，display_name 是展示名
+#
+# 下面所有厂商、域名与备案编号均为虚构示意值，不对应任何真实企业或真实备案。
+
+providers:
+  - code: demo-vendor-a
+    display_name: 示例厂商甲
+    base_url_env: DEMO_VENDOR_A_BASE_URL
+    api_key_env: DEMO_VENDOR_A_API_KEY
+    filing_no: DEMO-0001
+    models:
+      - name: demo-model-a1
+        display_name: 示例模型甲一号
+      - name: demo-model-a2
+        display_name: 示例模型甲二号
+
+  - code: demo-vendor-b
+    display_name: 示例厂商乙
+    base_url_env: DEMO_VENDOR_B_BASE_URL
+    api_key_env: DEMO_VENDOR_B_API_KEY
+    filing_no: DEMO-0002
+    models:
+      - name: demo-model-b1
+        display_name: 示例模型乙一号
+
+  - code: demo-vendor-c
+    display_name: 示例厂商丙
+    base_url_env: DEMO_VENDOR_C_BASE_URL
+    api_key_env: DEMO_VENDOR_C_API_KEY
+    filing_no: DEMO-0003
+    models:
+      - name: demo-model-c1
+        display_name: 示例模型丙一号
+
+# 新增一个已备案厂商的步骤见 README.md。
