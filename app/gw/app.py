@@ -53,7 +53,10 @@ def main() -> int:
         return 2
     import uvicorn
 
-    uvicorn.run(create_app(settings), host="0.0.0.0", port=int(os.environ.get("GW_HTTP_PORT", "8000")))
+    run_kwargs = {"port": int(os.environ.get("GW_HTTP_PORT", "8000"))}
+    if os.environ.get("GW_HTTP_HOST"):
+        run_kwargs["host"] = os.environ["GW_HTTP_HOST"]
+    uvicorn.run(create_app(settings), **run_kwargs)
     return 0
 
 

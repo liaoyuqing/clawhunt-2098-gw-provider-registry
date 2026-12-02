@@ -32,10 +32,9 @@ EXIT=2
 厂商校验失败，本次同步整体回滚，数据库记录数保持不变。
 EXIT=2
 
-===== 6) 反例 C：base_url 主机不在白名单（境外主机 api.offshore-vendor.example） =====
+===== 6) 反例 C：base_url 主机不在白名单（境外主机） =====
 厂商注册校验未通过，共 1 项问题，涉及 1 个厂商：
-  - [demo-vendor-a] base_url_host: 主机 api.offshore-vendor.example 不在 GW_ALLOWED_HOSTS（当前白名单：gw-internal.example, .gw-in
-ternal.example）内，厂商拒绝启用
+  - [demo-vendor-a] base_url_host: 主机 api.offshore-vendor.example 不在 GW_ALLOWED_HOSTS（当前白名单：gw-internal.example, .gw-internal.example）内，厂商拒绝启用
 请修正上述厂商配置后重启；本次未启用任何不合格厂商。
 厂商校验失败，本次同步整体回滚，数据库记录数保持不变。
 EXIT=2
@@ -49,15 +48,18 @@ EXIT=2
 厂商校验失败，本次同步整体回滚，数据库记录数保持不变。
 EXIT=2
 
-===== 8) 同步后库内实数（直接 SELECT，PostgreSQL 16.16） =====
+===== 8) 反例 E：配置文件写入明文密钥 api_key（结构守卫） =====
+厂商配置读取失败: 配置文件只允许写环境变量名，不得写入密钥或地址明文：api_key（厂商 demo-vendor-a）
+EXIT=3
+
+===== 9) 同步后库内实数（直接 SELECT，PostgreSQL 16.16） =====
 server: 16.16
 gw_providers count = 3
 gw_models count = 4
-provider demo-vendor-a | enabled | DEMO-0001 | gw-internal.example | created_at 2026-12-02T11:03:42.314964+08:00 | updated_at 2026-12-02T11:03:50.433876+08:00
-provider demo-vendor-b | enabled | DEMO-0002 | api.gw-internal.example | created_at 2026-12-02T11:03:42.314964+08:00 | updated_at 2026-12-02T11:03:50.433876+08:00
-provider demo-vendor-c | enabled | DEMO-0003 | gw-internal.example | created_at 2026-12-02T11:03:42.314964+08:00 | updated_at 2026-12-02T11:03:50.433876+08:00
+provider demo-vendor-a | enabled | DEMO-0001 | gw-internal.example | created_at 2026-12-02T14:02:43.987066+08:00 | updated_at 2026-12-02T14:02:48.395409+08:00
+provider demo-vendor-b | enabled | DEMO-0002 | api.gw-internal.example | created_at 2026-12-02T14:02:43.987066+08:00 | updated_at 2026-12-02T14:02:48.395409+08:00
+provider demo-vendor-c | enabled | DEMO-0003 | gw-internal.example | created_at 2026-12-02T14:02:43.987066+08:00 | updated_at 2026-12-02T14:02:48.395409+08:00
 model demo-vendor-a/demo-model-a1 | enabled
 model demo-vendor-a/demo-model-a2 | enabled
 model demo-vendor-b/demo-model-b1 | enabled
 model demo-vendor-c/demo-model-c1 | enabled
-

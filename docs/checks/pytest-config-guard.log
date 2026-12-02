@@ -1,0 +1,20 @@
+配置结构守卫：配置文件只允许写环境变量名，拒绝明文密钥与明文地址字段
+后端: PostgreSQL 16.16（真实库，schema gw_test_2098 隔离）
+命令: PYTHONPATH=app python -m pytest tests/test_config_guard.py -v
+
+
+============================= test session starts =============================
+collecting ... collected 10 items
+
+tests/test_config_guard.py::test_plaintext_api_key_is_rejected PASSED    [ 10%]
+tests/test_config_guard.py::test_plaintext_base_url_is_rejected PASSED   [ 20%]
+tests/test_config_guard.py::test_other_plaintext_value_fields_are_rejected[token] PASSED [ 30%]
+tests/test_config_guard.py::test_other_plaintext_value_fields_are_rejected[secret] PASSED [ 40%]
+tests/test_config_guard.py::test_other_plaintext_value_fields_are_rejected[password] PASSED [ 50%]
+tests/test_config_guard.py::test_other_plaintext_value_fields_are_rejected[key] PASSED [ 60%]
+tests/test_config_guard.py::test_unknown_top_level_key_is_rejected PASSED [ 70%]
+tests/test_config_guard.py::test_unknown_model_field_is_rejected PASSED  [ 80%]
+tests/test_config_guard.py::test_valid_config_with_env_names_only_loads PASSED [ 90%]
+tests/test_config_guard.py::test_cli_exits_with_config_error_on_plaintext_secret PASSED [100%]
+
+============================= 10 passed in 0.24s ==============================

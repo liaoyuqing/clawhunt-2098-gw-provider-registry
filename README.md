@@ -36,7 +36,7 @@ config/
   gw_providers.empty-filing.yaml  反例：filing_no 为空串 / 纯空白
   gw_allowed_hosts.example.txt    白名单取值示例
 alembic/          数据库迁移（0001_gw_registry）
-tests/            四组 AC 用例 + 夹具
+tests/            四组 AC 用例 + 配置守卫用例 + 夹具
 docs/checks/      真实测试输出与机读状态表
 ```
 
@@ -147,6 +147,19 @@ python -m gw
 只通过环境变量读取。启动校验只判断该变量是否存在且非空，**不打印其取值**；
 错误信息里只出现环境变量名。
 
+#### 配置文件结构守卫（拒绝明文密钥与明文地址）
+
+`load_config` 对配置做的是**字段白名单**而不是黑名单删除，因此任何想「把密钥塞进配置文件」的写法都会在读取阶段直接报错，不会被静默忽略：
+
+- 厂商条目只允许 `code` / `display_name` / `base_url_env` / `api_key_env` / `filing_no` / `models`；
+- 模型条目只允许 `name` / `display_name`；
+- 顶层只允许 `providers`；
+- 一旦出现 `api_key`、`base_url`、`token`、`secret`、`password`、`key` 等取值型字段，直接抛
+  `ConfigError`，错误串写明「配置文件只允许写环境变量名，不得写入密钥或地址明文：<字段名>（厂商 <code>）」；
+- CLI 读到这类配置时以配置错误码（非 0）退出，不进入同步。
+
+即：**配置文件里只能出现环境变量名，明文地址与明文密钥在结构层就被拒绝。**
+
 ## 六、只读接口
 
 ```text
@@ -160,12 +173,18 @@ GET /api/gw/providers
 `base_url` 只以主机名形式出现（如 `gw-internal.example`），不含路径与查询串；
 任何密钥字段、环境变量取值都不在响应里。
 
-#### 入参校验（拒绝一切入参）
+#### 返回语义与入参白名单
 
-本接口是纯只读、无入参的接口，因此在入口处做了显式校验，不做「静默忽略」：
+**默认返回全部厂商（含 `status=disabled` 的停用厂商），每条都带 `status` 字段。**
 
-- 请求带**任何查询参数**或**非空请求体** → 返回 **400**，响应体为
-  `{"detail": "本接口不接受查询参数与请求体"}`，不进入查询逻辑。
+可选查询参数 `status=enabled` / `status=disabled` 按状态过滤；这是**唯一**允许的查询参数：
+
+- 除 `status` 之外的任何查询参数 → **400**（提示不支持的查询参数名）；
+- `status` 取值不是 `enabled` / `disabled` → **400**；
+- 带**非空请求体** → **400**，响应体 `{"detail": "本接口不接受请求体"}`。
+
+之所以只放行 `status` 这一个参数，是因为需求要求「能看出哪些厂商启用、哪些停用」，
+而其余入参一律没有语义，静默忽略会让调用方误以为参数生效。
 
 #### 令牌头格式
 
@@ -255,10 +274,12 @@ GET /api/gw/providers
 | 缺 filing_no 时启动校验报错并退出 | `tests/test_filing_guard.py` | `docs/checks/pytest-ac1.log` |
 | 主机不在白名单内被拒绝启用 | `tests/test_host_guard.py` | `docs/checks/pytest-ac2.log` |
 | sync 连续两次记录数不变 | `tests/test_sync_idempotent.py` | `docs/checks/pytest-ac3.log` |
-| 接口响应不含密钥与完整地址 | `tests/test_providers_api.py` | `docs/checks/pytest-ac4.log` |
+| 接口响应不含密钥与完整地址（含 status 过滤与入参白名单） | `tests/test_providers_api.py` | `docs/checks/pytest-ac4.log` |
+| 配置结构守卫：拒绝明文密钥/明文地址字段 | `tests/test_config_guard.py` | `docs/checks/pytest-config-guard.log` |
 
-全量结果：SQLite 后端 39 passed（`docs/checks/pytest-sqlite.log`），
-PostgreSQL 16.16 后端 39 passed（`docs/checks/pytest-postgres16.log`）。
+全量结果：SQLite 后端 58 passed（`docs/checks/pytest-sqlite.log`），
+PostgreSQL 16.16 后端 58 passed（`docs/checks/pytest-postgres16.log`）。
+分组：AC1 9 / AC2 11 / AC3 8 / AC4 20 / 配置结构守卫 10。
 机读状态表在 `docs/checks/ac-states.log`，字段为
 `AC编号｜状态项｜期望值｜实测值｜证据文件`。
 

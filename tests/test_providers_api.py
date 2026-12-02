@@ -206,14 +206,14 @@ def test_disabled_provider_still_listed_with_status(seeded):
 # ---------------------------------------------------------------------------
 
 
-def test_query_params_are_rejected_with_400(seeded, engine):
-    """带任何查询参数都返回 400，且响应体不含数据。"""
+def test_unknown_query_param_is_rejected_with_400(seeded, engine):
+    """除 status 外的任何查询参数都返回 400，且响应体不含数据。"""
     app = create_app(settings=_settings(), engine=engine)
     client = TestClient(app)
     response = client.get("/api/gw/providers?unexpected=1")
     assert response.status_code == 400
     body = response.json()
-    assert body.get("detail") == "本接口不接受查询参数与请求体"
+    assert "查询参数" in body.get("detail", "")
     assert "providers" not in body
 
 
@@ -229,7 +229,61 @@ def test_request_body_is_rejected_with_400(seeded, engine):
     )
     assert response.status_code == 400
     body = response.json()
-    assert body.get("detail") == "本接口不接受查询参数与请求体"
+    assert body.get("detail") == "本接口不接受请求体"
+    assert "providers" not in body
+
+
+def test_status_enabled_filter_returns_only_enabled(seeded, engine):
+    """status=enabled 时只返回启用中的厂商，停用厂商被过滤掉。"""
+    row = seeded.query(GwProvider).filter_by(code="demo-vendor-b").one()
+    row.status = "disabled"
+    seeded.commit()
+    app = create_app(settings=_settings(), engine=engine)
+    client = TestClient(app)
+    response = client.get("/api/gw/providers?status=enabled")
+    assert response.status_code == 200
+    body = response.json()
+    codes = [item["code"] for item in body["providers"]]
+    assert codes == ["demo-vendor-a"]
+    assert all(item["status"] == "enabled" for item in body["providers"])
+
+
+def test_status_disabled_filter_returns_only_disabled(seeded, engine):
+    """status=disabled 时只返回停用的厂商。"""
+    row = seeded.query(GwProvider).filter_by(code="demo-vendor-b").one()
+    row.status = "disabled"
+    seeded.commit()
+    app = create_app(settings=_settings(), engine=engine)
+    client = TestClient(app)
+    response = client.get("/api/gw/providers?status=disabled")
+    assert response.status_code == 200
+    codes = [item["code"] for item in response.json()["providers"]]
+    assert codes == ["demo-vendor-b"]
+
+
+def test_default_lists_all_providers_including_disabled(seeded, engine):
+    """不带 status 时默认返回全部厂商（含已停用），每条都带 status。"""
+    row = seeded.query(GwProvider).filter_by(code="demo-vendor-b").one()
+    row.status = "disabled"
+    seeded.commit()
+    app = create_app(settings=_settings(), engine=engine)
+    client = TestClient(app)
+    response = client.get("/api/gw/providers")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["total"] == 2
+    statuses = {item["code"]: item["status"] for item in body["providers"]}
+    assert statuses == {"demo-vendor-a": "enabled", "demo-vendor-b": "disabled"}
+
+
+def test_bogus_status_value_is_rejected_with_400(seeded, engine):
+    """status 取值不是 enabled/disabled 时返回 400。"""
+    app = create_app(settings=_settings(), engine=engine)
+    client = TestClient(app)
+    response = client.get("/api/gw/providers?status=bogus")
+    assert response.status_code == 400
+    body = response.json()
+    assert "status" in body.get("detail", "")
     assert "providers" not in body
 
 

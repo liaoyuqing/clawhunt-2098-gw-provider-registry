@@ -25,6 +25,18 @@ EXIT_OK = 0
 EXIT_VALIDATION_FAILED = 2
 EXIT_CONFIG_ERROR = 3
 
+# 配置文件的结构白名单：厂商条目只允许这些字段，且全部是「环境变量名」或静态元数据，
+# 绝不允许出现任何取值型字段（明文地址、明文密钥）。模型条目只允许 name / display_name。
+PROVIDER_ALLOWED_FIELDS = ("code", "display_name", "base_url_env", "api_key_env", "filing_no", "models")
+MODEL_ALLOWED_FIELDS = ("name", "display_name")
+TOP_LEVEL_ALLOWED_FIELDS = ("providers",)
+# 这些字样属于「取值型/危险字段」，即使不在白名单里也要用更明确的错误串提示。
+DANGEROUS_FIELDS = (
+    "api_key", "apikey", "token", "secret", "password", "passwd", "pwd",
+    "base_url", "baseurl", "key", "keys", "url", "endpoint", "host",
+    "access_key", "secret_key", "app_key", "app_secret", "credential", "credentials",
+)
+
 
 class ConfigError(Exception):
     """配置文件本身不可用（结构问题）。"""
@@ -92,6 +104,22 @@ def _require_str(value: object, default: str = "") -> str:
     return str(value)
 
 
+def _unknown_field_message(fields: list[str], code: str) -> str:
+    """构造未知/危险字段的拒绝信息。
+
+    危险字段（api_key / base_url / token / secret ...）用「不得写入密钥或地址明文」，
+    其余未知字段统一按「不允许的字段」提示；两种都直接抛 ConfigError。
+    """
+    dangerous = [f for f in fields if f.lower() in DANGEROUS_FIELDS]
+    if dangerous:
+        return "配置文件只允许写环境变量名，不得写入密钥或地址明文：{0}（厂商 {1}）".format(
+            ", ".join(dangerous), code
+        )
+    return "配置文件出现不允许的字段：{0}（厂商 {1}）；只允许 {2}".format(
+        ", ".join(fields), code, "/".join(PROVIDER_ALLOWED_FIELDS)
+    )
+
+
 def load_config(path: str | os.PathLike[str]) -> list[ProviderSpec]:
     """读取厂商配置文件并做结构层校验。"""
     file_path = Path(path)
@@ -105,6 +133,14 @@ def load_config(path: str | os.PathLike[str]) -> list[ProviderSpec]:
         raise ConfigError("厂商配置文件为空: {0}".format(file_path))
     if not isinstance(raw, Mapping):
         raise ConfigError("厂商配置文件顶层必须是映射")
+    top_unknown = [k for k in raw.keys() if k not in TOP_LEVEL_ALLOWED_FIELDS]
+    if top_unknown:
+        raise ConfigError(
+            "厂商配置文件顶层出现不允许的字段：{0}（顶层只允许 {1}）".format(
+                ", ".join(sorted(str(x) for x in top_unknown)),
+                "/".join(TOP_LEVEL_ALLOWED_FIELDS),
+            )
+        )
     entries = raw.get("providers")
     if entries is None:
         raise ConfigError("厂商配置文件缺少 providers 列表")
@@ -116,6 +152,11 @@ def load_config(path: str | os.PathLike[str]) -> list[ProviderSpec]:
     for index, entry in enumerate(entries):
         if not isinstance(entry, Mapping):
             raise ConfigError("providers[{0}] 必须是映射".format(index))
+        unknown = [k for k in entry.keys() if k not in PROVIDER_ALLOWED_FIELDS]
+        if unknown:
+            raise ConfigError(
+                _unknown_field_message(sorted(str(x) for x in unknown), _require_str(entry.get("code", "")).strip() or "providers[{0}]".format(index))
+            )
         code = _require_str(entry.get("code", "")).strip()
         if not code:
             raise ConfigError("providers[{0}] 缺少 code".format(index))
@@ -132,6 +173,14 @@ def load_config(path: str | os.PathLike[str]) -> list[ProviderSpec]:
                 model = {"name": model}
             if not isinstance(model, Mapping):
                 raise ConfigError("厂商 {0} 的 models[{1}] 必须是映射".format(code, m_index))
+            model_unknown = [k for k in model.keys() if k not in MODEL_ALLOWED_FIELDS]
+            if model_unknown:
+                raise ConfigError(
+                    "厂商 {0} 的 models[{1}] 出现不允许的字段：{2}（模型只允许 {3}）".format(
+                        code, m_index, ", ".join(sorted(str(x) for x in model_unknown)),
+                        "/".join(MODEL_ALLOWED_FIELDS),
+                    )
+                )
             name = _require_str(model.get("name", "")).strip()
             if not name:
                 raise ConfigError("厂商 {0} 的 models[{1}] 缺少 name".format(code, m_index))
