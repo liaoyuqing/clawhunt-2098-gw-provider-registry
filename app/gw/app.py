@@ -48,7 +48,8 @@ def main() -> int:
         if exc.issues:
             sys.stderr.write(format_issues(exc.issues) + "\n")
         else:
-            sys.stderr.write(str(exc.__cause__) + "\n")
+            # 配置文件本身不可用：只打固定文案，绝不回显异常原文（原文可能含地址/密钥片段）。
+            sys.stderr.write("厂商配置文件不可用，请检查结构与字段名。\n")
         sys.stderr.write("服务启动被拒绝：厂商注册校验未通过。\n")
         return 2
     import uvicorn

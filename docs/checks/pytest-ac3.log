@@ -15,4 +15,4 @@ tests/test_sync_idempotent.py::test_transactional_rollback_keeps_zero_on_empty_d
 tests/test_sync_idempotent.py::test_run_sync_reports_and_rolls_back_on_invalid_config PASSED [ 87%]
 tests/test_sync_idempotent.py::test_unique_keys_prevent_duplicates PASSED [100%]
 
-============================= 8 passed in 12.96s ==============================
+============================= 8 passed in 10.38s ==============================

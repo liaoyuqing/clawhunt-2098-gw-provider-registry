@@ -4,17 +4,19 @@
 
 
 ============================= test session starts =============================
-collecting ... collected 10 items
+collecting ... collected 12 items
 
-tests/test_config_guard.py::test_plaintext_api_key_is_rejected PASSED    [ 10%]
-tests/test_config_guard.py::test_plaintext_base_url_is_rejected PASSED   [ 20%]
-tests/test_config_guard.py::test_other_plaintext_value_fields_are_rejected[token] PASSED [ 30%]
-tests/test_config_guard.py::test_other_plaintext_value_fields_are_rejected[secret] PASSED [ 40%]
-tests/test_config_guard.py::test_other_plaintext_value_fields_are_rejected[password] PASSED [ 50%]
-tests/test_config_guard.py::test_other_plaintext_value_fields_are_rejected[key] PASSED [ 60%]
-tests/test_config_guard.py::test_unknown_top_level_key_is_rejected PASSED [ 70%]
-tests/test_config_guard.py::test_unknown_model_field_is_rejected PASSED  [ 80%]
-tests/test_config_guard.py::test_valid_config_with_env_names_only_loads PASSED [ 90%]
-tests/test_config_guard.py::test_cli_exits_with_config_error_on_plaintext_secret PASSED [100%]
+tests/test_config_guard.py::test_plaintext_api_key_is_rejected PASSED    [  8%]
+tests/test_config_guard.py::test_plaintext_base_url_is_rejected PASSED   [ 16%]
+tests/test_config_guard.py::test_other_plaintext_value_fields_are_rejected[token] PASSED [ 25%]
+tests/test_config_guard.py::test_other_plaintext_value_fields_are_rejected[secret] PASSED [ 33%]
+tests/test_config_guard.py::test_other_plaintext_value_fields_are_rejected[password] PASSED [ 41%]
+tests/test_config_guard.py::test_other_plaintext_value_fields_are_rejected[key] PASSED [ 50%]
+tests/test_config_guard.py::test_unknown_top_level_key_is_rejected PASSED [ 58%]
+tests/test_config_guard.py::test_unknown_model_field_is_rejected PASSED  [ 66%]
+tests/test_config_guard.py::test_valid_config_with_env_names_only_loads PASSED [ 75%]
+tests/test_config_guard.py::test_cli_exits_with_config_error_on_plaintext_secret PASSED [ 83%]
+tests/test_config_guard.py::test_invalid_yaml_error_message_never_leaks_values PASSED [ 91%]
+tests/test_config_guard.py::test_main_stderr_never_echoes_config_file_content PASSED [100%]
 
-============================= 10 passed in 0.24s ==============================
+============================= 12 passed in 0.87s ==============================

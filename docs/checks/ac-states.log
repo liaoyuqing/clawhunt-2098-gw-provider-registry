@@ -33,5 +33,8 @@ AC4｜令牌比较方式｜hmac.compare_digest 常量时间｜已用 compare_dig
 安全-配置守卫｜模型条目出现 name/display_name 之外的字段｜抛 ConfigError｜ConfigError，错误串含 api_key｜docs/checks/pytest-config-guard.log
 安全-配置守卫｜只写环境变量名的合法配置｜正常加载｜加载成功，base_url_env/api_key_env 读到的是变量名而非取值｜docs/checks/pytest-config-guard.log
 安全-配置守卫｜CLI 读到明文密钥配置｜配置错误码非 0，且不回显明文｜returncode!=0，stderr 含 api_key 不含 sk- 明文｜docs/checks/pytest-config-guard.log
-全量｜SQLite 后端对照｜58 passed｜58 passed｜docs/checks/pytest-sqlite.log
-全量｜PostgreSQL 16.16 后端｜58 passed｜58 passed｜docs/checks/pytest-postgres16.log
+安全-配置守卫｜非法 YAML 的 ConfigError 消息｜不含原文取值（secret/sig/abc/https://）｜断言通过：只报「第 N 行附近语法不合法」｜docs/checks/pytest-config-guard.log
+安全-配置守卫｜main() 在配置文件不可用时的 stderr｜不含文件原文任何片段｜断言通过：只打「厂商配置文件不可用，请检查结构与字段名。」｜docs/checks/pytest-config-guard.log
+安全-配置守卫｜配置守卫用例总数｜12 passed｜12 passed｜docs/checks/pytest-config-guard.log
+全量｜SQLite 后端对照｜60 passed｜60 passed｜docs/checks/pytest-sqlite.log
+全量｜PostgreSQL 16.16 后端｜60 passed｜60 passed｜docs/checks/pytest-postgres16.log

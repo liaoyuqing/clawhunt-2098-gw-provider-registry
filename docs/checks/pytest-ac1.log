@@ -16,4 +16,4 @@ tests/test_filing_guard.py::test_cli_sync_exits_nonzero_on_missing_filing PASSED
 tests/test_filing_guard.py::test_cli_reports_all_missing_providers_in_one_run PASSED [ 88%]
 tests/test_filing_guard.py::test_error_message_never_contains_secret_value PASSED [100%]
 
-============================== 9 passed in 2.40s ==============================
+============================== 9 passed in 1.47s ==============================

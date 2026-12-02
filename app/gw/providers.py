@@ -128,7 +128,13 @@ def load_config(path: str | os.PathLike[str]) -> list[ProviderSpec]:
     try:
         raw = yaml.safe_load(file_path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
-        raise ConfigError("厂商配置文件不是合法 YAML: {0}".format(exc)) from exc
+        # 只报行号，绝不拼接异常原文：YAML 的 exc 会带回原文片段，
+        # 其中可能包含 base_url 或密钥取值。
+        mark = getattr(exc, "problem_mark", None)
+        line_no = (mark.line + 1) if mark is not None else 0
+        if line_no:
+            raise ConfigError("厂商配置文件第 {0} 行附近语法不合法".format(line_no)) from None
+        raise ConfigError("厂商配置文件语法不合法") from None
     if raw is None:
         raise ConfigError("厂商配置文件为空: {0}".format(file_path))
     if not isinstance(raw, Mapping):

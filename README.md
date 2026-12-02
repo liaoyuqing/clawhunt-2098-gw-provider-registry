@@ -276,10 +276,11 @@ GET /api/gw/providers
 | sync 连续两次记录数不变 | `tests/test_sync_idempotent.py` | `docs/checks/pytest-ac3.log` |
 | 接口响应不含密钥与完整地址（含 status 过滤与入参白名单） | `tests/test_providers_api.py` | `docs/checks/pytest-ac4.log` |
 | 配置结构守卫：拒绝明文密钥/明文地址字段 | `tests/test_config_guard.py` | `docs/checks/pytest-config-guard.log` |
+| 错误输出卫生：YAML 语法错误只报行号、启动失败只打固定文案，均不回显原文片段 | `tests/test_config_guard.py` | `docs/checks/pytest-config-guard.log` |
 
-全量结果：SQLite 后端 58 passed（`docs/checks/pytest-sqlite.log`），
-PostgreSQL 16.16 后端 58 passed（`docs/checks/pytest-postgres16.log`）。
-分组：AC1 9 / AC2 11 / AC3 8 / AC4 20 / 配置结构守卫 10。
+全量结果：SQLite 后端 60 passed（`docs/checks/pytest-sqlite.log`），
+PostgreSQL 16.16 后端 60 passed（`docs/checks/pytest-postgres16.log`）。
+分组：AC1 9 / AC2 11 / AC3 8 / AC4 20 / 配置结构守卫 12。
 机读状态表在 `docs/checks/ac-states.log`，字段为
 `AC编号｜状态项｜期望值｜实测值｜证据文件`。
 

@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import io
 import subprocess
 import sys
 from pathlib import Path
@@ -150,3 +151,42 @@ def test_cli_exits_with_config_error_on_plaintext_secret(tmp_path):
     combined = proc.stdout + proc.stderr
     assert "api_key" in combined
     assert "sk-in-config" not in combined
+
+def test_invalid_yaml_error_message_never_leaks_values(tmp_path):
+    """非法 YAML 的异常串不得回显原文取值（base_url / 查询串 / 密钥片段）。"""
+    config = _write(
+        tmp_path,
+        "providers:\n"
+        "  - code: demo-vendor-a\n"
+        "    base_url: https://x.example/secret?sig=abc\n"
+        "   bad-indent: [unclosed\n",
+    )
+    with pytest.raises(ConfigError) as excinfo:
+        load_config(config)
+    message = str(excinfo.value)
+    for leak in ("secret", "sig", "abc", "https://"):
+        assert leak not in message
+
+
+def test_main_stderr_never_echoes_config_file_content(tmp_path, monkeypatch):
+    """main() 在配置文件不可用时只打固定文案，stderr 不含文件原文任何片段。"""
+    config = _write(
+        tmp_path,
+        "providers:\n"
+        "  - code: demo-vendor-a\n"
+        "    base_url: https://x.example/secret?sig=abc\n"
+        "   bad-indent: [unclosed\n",
+    )
+    monkeypatch.setenv("GW_PROVIDERS_CONFIG", str(config))
+    monkeypatch.setenv("GW_VALIDATE_ON_STARTUP", "1")
+    monkeypatch.delenv("GW_DATABASE_URL", raising=False)
+    from gw.app import main
+
+    captured = io.StringIO()
+    monkeypatch.setattr(sys, "stderr", captured)
+    code = main()
+    text = captured.getvalue()
+    assert code != 0
+    for leak in ("secret", "sig", "abc", "https://", "providers:", "demo-vendor-a"):
+        assert leak not in text
+    assert "厂商配置文件不可用" in text
